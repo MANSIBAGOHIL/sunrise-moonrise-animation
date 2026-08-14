@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sunrise and Moonrise Animation</title>
+  <style>
+    :root { --cycle: 20s; }
+    * { box-sizing: border-box; }
+    html, body { width: 100%; min-height: 100%; margin: 0; }
+    body {
+      min-height: 100vh; display: grid; place-items: center; overflow: hidden;
+      background: #07152f; font-family: Arial, Helvetica, sans-serif;
+    }
+    .scene {
+      position: relative; width: min(100vw, 1000px); height: min(100vh, 650px);
+      min-height: 480px; overflow: hidden; isolation: isolate;
+      animation: sky var(--cycle) ease-in-out infinite;
+    }
+
+    /* SUN AND MOON */
+    .sun, .moon {
+      position: absolute; z-index: 1; left: 50%; top: 50%; width: 104px;
+      aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, 42vh);
+    }
+    .sun {
+      background: #fff4a8;
+      box-shadow: 0 0 25px #fff4a8, 0 0 70px 25px rgb(255 184 48 / 55%);
+      animation: sun-path var(--cycle) ease-in-out infinite;
+    }
+    .moon {
+      background: #f4f7ff;
+      box-shadow: 0 0 20px #d9e9ff, 0 0 60px 18px rgb(145 188 255 / 28%);
+      animation: moon-path var(--cycle) ease-in-out infinite;
+    }
+    .crater { position: absolute; border-radius: 50%; background: #d9dfeb; }
+    .crater:nth-child(1) { width: 22px; height: 22px; left: 19px; top: 22px; }
+    .crater:nth-child(2) { width: 14px; height: 14px; right: 20px; top: 17px; }
+    .crater:nth-child(3) { width: 28px; height: 28px; right: 22px; bottom: 17px; }
+
+    /* STARS */
+    .stars { position: absolute; inset: 0 0 35%; animation: night-only var(--cycle) infinite; }
+    .stars span {
+      position: absolute; width: 4px; height: 4px; border-radius: 50%;
+      background: white; box-shadow: 0 0 8px white; animation: twinkle 1.8s infinite alternate;
+    }
+    .stars span:nth-child(1) { left: 9%; top: 15%; }
+    .stars span:nth-child(2) { left: 22%; top: 30%; animation-delay: -.4s; }
+    .stars span:nth-child(3) { left: 35%; top: 10%; animation-delay: -.8s; }
+    .stars span:nth-child(4) { left: 47%; top: 26%; animation-delay: -1.2s; }
+    .stars span:nth-child(5) { left: 61%; top: 12%; }
+    .stars span:nth-child(6) { left: 73%; top: 34%; animation-delay: -.6s; }
+    .stars span:nth-child(7) { left: 84%; top: 17%; animation-delay: -1s; }
+    .stars span:nth-child(8) { left: 93%; top: 40%; animation-delay: -1.4s; }
+
+    /* CLOUDS */
+    .cloud {
+      position: absolute; z-index: 2; width: 120px; height: 32px; border-radius: 40px;
+      background: #fff4dc; filter: drop-shadow(0 8px 8px rgb(65 44 40 / 12%));
+      animation: cloud-color var(--cycle) infinite;
+    }
+    .cloud::before, .cloud::after {
+      content: ""; position: absolute; bottom: 0; border-radius: 50%; background: inherit;
+    }
+    .cloud::before { width: 55px; height: 55px; left: 18px; }
+    .cloud::after { width: 70px; height: 70px; right: 12px; }
+    .cloud-one { left: 9%; top: 24%; }
+    .cloud-two { right: 7%; top: 17%; transform: scale(.7); }
+
+    /* LANDSCAPE */
+    .mountains {
+      position: absolute; left: -10%; bottom: 25%; width: 120%; height: 38%;
+      clip-path: polygon(0 100%,0 75%,13% 35%,24% 70%,38% 17%,52% 68%,66% 27%,80% 72%,91% 41%,100% 76%,100% 100%);
+    }
+    .mountains-back { z-index: 3; opacity: .8; transform: translateY(-32px) scale(1.05); animation: mountain-back var(--cycle) infinite; }
+    .mountains-front { z-index: 4; animation: mountain-front var(--cycle) infinite; }
+    .ground {
+      position: absolute; z-index: 5; left: -5%; bottom: -12%; width: 110%; height: 43%;
+      border-radius: 50% 50% 0 0; animation: ground-color var(--cycle) infinite;
+    }
+
+    /* HOUSE */
+    .house { position: absolute; z-index: 7; left: 50%; bottom: 16%; width: 160px; height: 150px; transform: translateX(-50%); }
+    .roof {
+      position: absolute; top: 2px; left: 50%; width: 125px; height: 125px;
+      border-radius: 8px; transform: translateX(-50%) rotate(45deg); animation: roof-color var(--cycle) infinite;
+    }
+    .wall {
+      position: absolute; left: 10px; bottom: 0; width: 140px; height: 95px;
+      border-radius: 4px 4px 0 0; animation: wall-color var(--cycle) infinite;
+    }
+    .door { position: absolute; left: 58px; bottom: 0; width: 34px; height: 60px; background: #6c3529; border-radius: 3px 3px 0 0; }
+    .door::after { content: ""; position: absolute; right: 5px; top: 31px; width: 5px; height: 5px; border-radius: 50%; background: #f7cf67; }
+    .window {
+      position: absolute; top: 24px; width: 31px; height: 31px;
+      border: 5px solid #6c3529; animation: window-color var(--cycle) infinite;
+    }
+    .window-left { left: 7px; }
+    .window-right { right: 4px; }
+
+    /* TREES */
+    .tree { position: absolute; z-index: 6; bottom: 13%; width: 115px; height: 210px; }
+    .tree-left { left: 9%; }
+    .tree-right { right: 8%; transform: scale(.82); transform-origin: bottom; }
+    .trunk { position: absolute; left: 48px; bottom: 0; width: 22px; height: 105px; border-radius: 8px 8px 0 0; animation: trunk-color var(--cycle) infinite; }
+    .leaves, .leaves::before, .leaves::after {
+      position: absolute; width: 100px; height: 100px; border-radius: 50%; animation: leaves-color var(--cycle) infinite;
+    }
+    .leaves { left: 8px; top: 14px; }
+    .leaves::before, .leaves::after { content: ""; }
+    .leaves::before { left: -30px; top: 43px; }
+    .leaves::after { right: -34px; top: 38px; }
+
+    /* CAT SHAPE */
+    .cat { position: absolute; z-index: 9; left: calc(50% + 95px); bottom: 12%; width: 100px; height: 150px; transform: scale(.9); transform-origin: bottom center; }
+    .cat * { position: absolute; }
+    .cat-body { right: 19px; bottom: 0; width: 45px; height: 67px; background: #17151e; border-radius: 25% 50% 24% 0%; }
+    .cat-paw { left: 16px; bottom: 0; width: 30px; height: 11px; background: #17151e; border-radius: 50px; }
+    .cat-paw::after { content: ""; position: absolute; left: 4px; bottom: 12px; width: 27px; height: 60px; background: #17151e; border-radius: 4px; }
+    .cat-neck { z-index: 1; right: 55px; bottom: 68px; transform: rotate(-13deg); }
+    .cat-neck .neck { bottom: 2px; width: 15px; height: 12px; background: #17151e; border-radius: 0 0 20px 20px; transform: rotate(-5deg); transform-origin: center; }
+    .cat-neck .neck .neck { bottom: -28%; }
+    .cat-head { z-index: 2; left: 10px; bottom: 65px; width: 50px; height: 40px; background: #17151e; border-radius: 20px; transform: rotate(3deg); }
+    .cat-head .ear { top: -1px; left: -1px; width: 24px; height: 22px; transform: rotate(45deg); }
+    .cat-head .ear:nth-child(2) { left: 24px; transform: rotate(60deg); }
+    .cat-head .ear-in { width: 100%; height: 100%; background: #17151e; border-radius: 5px; transform: skew(35deg); }
+    .cat-eye { z-index: 3; top: 16px; width: 6px; height: 8px; background: #ffd85e; border-radius: 50%; animation: blink 4s infinite; }
+    .cat-eye.left { height: 7px; left: 11px; }
+    .cat-eye.right { height: 7px; right: 13px; }
+    .cat-tail { right: 20px; bottom: -20px; width: 13px; height: 40px; background: #17151e; border-radius: 50px; }
+    .cat-tail .tail { bottom: 2px; width: 13px; height: 12px; background: #17151e; border-radius: 20px 20px 0 0; transform: rotate(13deg); transform-origin: center; animation: tail-shape 2.3s ease-in-out infinite alternate; }
+    .cat-tail .tail .tail { bottom: -40%; }
+    .cat-tail .tail.last { border-radius: 20px; }
+
+    /* DAYTIME BUTTERFLIES 
+    .butterflies { position: absolute; z-index: 10; inset: 0; pointer-events: none; animation: day-only var(--cycle) infinite; }
+    .butterfly { position: absolute; width: 8px; height: 20px; background: #4c2b3d; border-radius: 50%; animation: fly 5s ease-in-out infinite; }
+    .butterfly::before, .butterfly::after {
+      content: ""; position: absolute; top: 1px; width: 19px; height: 26px;
+      background: #fff071; border: 2px solid #ef7b45; border-radius: 15% 25% 80% 30%;
+      transform-origin: center right; animation: flap .22s ease-in-out infinite alternate;
+    }
+    .butterfly::before { right: 5px; }
+    .butterfly::after { left: 5px; transform: scaleX(-1); animation-name: flap-right; }
+    .butterfly-one { left: 23%; top: 38%; }
+    .butterfly-two { left: 72%; top: 45%; transform: scale(.72); animation-delay: -2.4s; } */
+
+    /* NIGHTTIME FIREFLIES */
+    .fireflies { position: absolute; z-index: 11; inset: 45% 0 8%; pointer-events: none; animation: night-only var(--cycle) infinite; }
+    .firefly { position: absolute; width: 7px; height: 7px; border-radius: 50%; background: #fff59a; box-shadow: 0 0 8px 3px #eaff65, 0 0 18px 7px rgb(228 255 84 / 35%); animation: firefly-move 4s ease-in-out infinite, glow 1.2s ease-in-out infinite alternate; }
+    .firefly:nth-child(1) { left: 13%; top: 58%; }
+    .firefly:nth-child(2) { left: 25%; top: 22%; animation-delay: -.8s; }
+    .firefly:nth-child(3) { left: 38%; top: 67%; animation-delay: -1.7s; }
+    .firefly:nth-child(4) { left: 62%; top: 36%; animation-delay: -2.5s; }
+    .firefly:nth-child(5) { left: 76%; top: 70%; animation-delay: -3.1s; }
+    .firefly:nth-child(6) { left: 89%; top: 28%; animation-delay: -1.2s; }
+
+    .label { position: absolute; z-index: 12; left: 50%; top: 7%; margin: 0; color: rgb(255 255 255 / 78%); font-size: clamp(.8rem,1.7vw,1.15rem); font-weight: 700; letter-spacing: .5em; transform: translateX(-50%); }
+    .day-label { animation: day-only var(--cycle) infinite; }
+    .night-label { animation: night-only var(--cycle) infinite; }
+
+    @keyframes sky {
+      0%,100% { background: linear-gradient(#07152f,#183c70); }
+      10% { background: linear-gradient(#55365f,#e27354); }
+      20%,42% { background: linear-gradient(#ff9c3d,#ffd36b); }
+      50% { background: linear-gradient(#f1753e,#ffc25e); }
+      62% { background: linear-gradient(#51375e,#365484); }
+      72%,92% { background: linear-gradient(#07152f,#183c70); }
+    }
+    @keyframes sun-path { 0%,100% { transform:translate(-50%,42vh);opacity:0 } 7%{opacity:1} 22%{transform:translate(-50%,-20vh);opacity:1} 38%{transform:translate(-50%,-28vh);opacity:1} 52%{transform:translate(-50%,42vh);opacity:1} 56%,99%{opacity:0} }
+    @keyframes moon-path { 0%,50%{transform:translate(-50%,42vh);opacity:0} 56%{opacity:1} 72%{transform:translate(-50%,-20vh);opacity:1} 88%{transform:translate(-50%,-28vh);opacity:1} 100%{transform:translate(-50%,42vh);opacity:1} }
+    @keyframes day-only { 0%,10%,55%,100%{opacity:0;visibility:hidden} 18%,47%{opacity:1;visibility:visible} }
+    @keyframes night-only { 0%,6%,52%{opacity:1;visibility:visible} 16%,47%{opacity:0;visibility:hidden} 65%,100%{opacity:1;visibility:visible} }
+    @keyframes twinkle { to { opacity:.2;transform:scale(.6) } }
+    @keyframes cloud-color { 0%,100%{background:#6380a7;opacity:.28} 20%,46%{background:#fff4dc;opacity:.75} 72%,92%{background:#6380a7;opacity:.28} }
+    @keyframes mountain-back { 0%,100%{background:#172d50} 20%,45%{background:#bd6b4c} 72%,92%{background:#172d50} }
+    @keyframes mountain-front { 0%,100%{background:#0d213e} 20%,45%{background:#82433b} 72%,92%{background:#0d213e} }
+    @keyframes ground-color { 0%,100%{background:#102d3b} 20%,45%{background:#aa6b32} 72%,92%{background:#102d3b} }
+    @keyframes roof-color { 0%,100%{background:#241f35} 20%,45%{background:#653226} 72%,92%{background:#241f35} }
+    @keyframes wall-color { 0%,100%{background:#34445a} 20%,45%{background:#edb04d} 72%,92%{background:#34445a} }
+    @keyframes window-color { 0%,100%{background:#ffd566} 20%,45%{background:#88cce0} 72%,92%{background:#ffd566} }
+    @keyframes trunk-color { 0%,100%{background:#2b2836} 20%,45%{background:#6d382a} 72%,92%{background:#2b2836} }
+    @keyframes leaves-color { 0%,100%{background:#17394b} 20%,45%{background:#c77727} 72%,92%{background:#17394b} }
+    @keyframes blink { 0%,44%,48%,100%{transform:scaleY(1)} 46%{transform:scaleY(.08)} }
+    @keyframes tail-shape { from { transform:rotate(-13deg) } to { transform:rotate(13deg) } }
+    @keyframes flap { to { transform:rotateY(70deg) } }
+    @keyframes flap-right { to { transform:scaleX(-1) rotateY(70deg) } }
+    @keyframes fly { 0%,100%{translate:0 0;rotate:-5deg} 25%{translate:55px -30px;rotate:8deg} 50%{translate:95px 12px;rotate:-6deg} 75%{translate:35px 36px;rotate:7deg} }
+    @keyframes firefly-move { 0%,100%{translate:0 0} 25%{translate:22px -18px} 50%{translate:-12px -35px} 75%{translate:-27px 8px} }
+    @keyframes glow { to { opacity:.25;transform:scale(.65) } }
+
+    @media (max-width: 600px) {
+      .house { transform: translateX(-50%) scale(.82); transform-origin: bottom; }
+      .tree-left { left: -2%; transform: scale(.75); transform-origin: bottom; }
+      .tree-right { right: -3%; transform: scale(.65); }
+      .cat { left: calc(50% + 70px); transform: scale(.78); transform-origin: bottom; }
+    }
+    @media (prefers-reduced-motion: reduce) { *,*::before,*::after { animation-play-state: paused !important; } }
+  </style>
+</head>
+<body>
+  <main class="scene" aria-label="Animated landscape changing from sunrise to moonrise">
+    <div class="stars" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    <div class="sun" aria-hidden="true"></div>
+    <div class="moon" aria-hidden="true"><span class="crater"></span><span class="crater"></span><span class="crater"></span></div>
+    <div class="cloud cloud-one" aria-hidden="true"></div><div class="cloud cloud-two" aria-hidden="true"></div>
+    <div class="mountains mountains-back" aria-hidden="true"></div><div class="mountains mountains-front" aria-hidden="true"></div><div class="ground" aria-hidden="true"></div>
+    <div class="house" aria-hidden="true"><div class="roof"></div><div class="wall"><div class="window window-left"></div><div class="window window-right"></div><div class="door"></div></div></div>
+    <div class="tree tree-left" aria-hidden="true"><div class="trunk"></div><div class="leaves"></div></div>
+    <div class="tree tree-right" aria-hidden="true"><div class="trunk"></div><div class="leaves"></div></div>
+
+    <div class="cat" aria-hidden="true">
+      <div class="cat-head"><div class="ear"><div class="ear-in"></div></div><div class="ear"><div class="ear-in"></div></div><span class="cat-eye left"></span><span class="cat-eye right"></span></div>
+      <div class="cat-body"></div><div class="cat-paw"></div>
+      <div class="cat-neck"><div class="neck"><div class="neck"><div class="neck"><div class="neck"><div class="neck"><div class="neck"><div class="neck"><div class="neck"><div class="neck"></div></div></div></div></div></div></div></div></div></div>
+      <div class="cat-tail"><div class="tail"><div class="tail"><div class="tail"><div class="tail"><div class="tail"><div class="tail"><div class="tail"><div class="tail last"></div></div></div></div></div></div></div></div></div>
+    </div>
+
+    <div class="butterflies" aria-hidden="true"><span class="butterfly butterfly-one"></span><span class="butterfly butterfly-two"></span></div>
+    <div class="fireflies" aria-hidden="true"><span class="firefly"></span><span class="firefly"></span><span class="firefly"></span><span class="firefly"></span><span class="firefly"></span><span class="firefly"></span></div>
+
+    <p class="label day-label">SUNRISE</p><p class="label night-label">MOONRISE</p>
+  </main>
+</body>
+</html>
